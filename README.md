@@ -1,4 +1,4 @@
-# Nevka 1 PHP cross-platform mobile app
+# Nevka 1 cross-platform mobile app
 
 A cross-platform social network application written in React Native (Expo framework) by Avicus Delacroix as a hobby project for fun.
 
