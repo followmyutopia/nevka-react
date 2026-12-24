@@ -2,7 +2,18 @@
 <html lang="ru"><head><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta charset="utf-8"><title>Сообщения — Nevka</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"><script src="script.js"></script></head>
 <body><div id="header">Сообщения</div><main id="content" class="messages-content"><div id="messages-loading" class="message">Загрузка...</div><div id="chats-list" class="chats-list" hidden></div></main>
 <div id="footer"><a href="feed.html" class="tab"><i class="fa fa-home"></i><span>Лента</span></a><a href="people.html" class="tab"><i class="fa fa-users"></i><span>Люди</span></a><a href="messages.html" class="tab active"><i class="fa fa-comments"></i><span>Сообщения</span></a><a href="profile.html" class="tab"><i class="fa fa-user"></i><span>Профиль</span></a></div>
-<script>(()=>{const byId=id=>document.getElementById(id);const state={chats:[],chatsSnapshot:"",chatsLoading:false};const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+<script>(()=>{const byId=id=>document.getElementById(id);const CHAT_KEY = "fugnip-daspYq-9bejca";
+    const V_SEG = [[0x20, 0xd7ff], [0xe000, 0x10ffff]];
+    const V_LEN = 0x10f7e0;
+    const fPtr = (cp) => cp >= V_SEG[0][0] && cp <= V_SEG[0][1] ? cp - V_SEG[0][0] : cp >= V_SEG[1][0] && cp <= V_SEG[1][1] ? V_SEG[0][1] - V_SEG[0][0] + 1 + (cp - 0xe000) : fPtr(0xfffd);
+    const fRaw = (idx) => idx <= V_SEG[0][1] - V_SEG[0][0] ? 0x20 + idx : 0xe000 + (idx - ((V_SEG[0][1] - V_SEG[0][0]) + 1));
+    const transformPointer = (key) => Array.from(key).reduce((h, c) => (Math.imul(h, 0x1f) + c.charCodeAt(0)) >>> 0, 0);
+    const encode = (value, key) => { const sig = transformPointer(key); return Array.from(value).map((char, i) => String.fromCodePoint(fRaw((fPtr(char.codePointAt(0)) + sig + i * 0x25) % V_LEN))).join(""); };
+    const decode = (value, key) => { const sig = transformPointer(key); return Array.from(value).map((char, i) => { const delta = (fPtr(char.codePointAt(0)) - (sig + i * 0x25)) % V_LEN; return String.fromCodePoint(fRaw(((delta % V_LEN) + V_LEN) % V_LEN)); }).join(""); };
+    const chatKey = (id) => CHAT_KEY + (String(loggedUser) <= String(id) ? "-chat-" + loggedUser + "-" + id : "-chat-" + id + "-" + loggedUser);
+    const decodeNE5 = (value, id) => /^NE5\[/.test(value) && value.endsWith("]") ? decode(value.slice(4, -1), chatKey(id)) : value;
+    
+const state={chats:[],chatsSnapshot:"",chatsLoading:false};const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
 
