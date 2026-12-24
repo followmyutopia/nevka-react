@@ -63,7 +63,7 @@ const renderChats = () => {
                 '</span></span></button>';
         }).join("");
         list.querySelectorAll(".chat-row").forEach((row) => row.addEventListener("click", () => {
-            openChat(row.dataset.chatId, row.dataset.chatName);
+            window.location.href = "chat.html?id=" + encodeURIComponent(row.dataset.chatId) + "&name=" + encodeURIComponent(row.dataset.chatName);
         }));
     };
 
