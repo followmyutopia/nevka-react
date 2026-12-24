@@ -635,3 +635,152 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
 .create-wall-submit { margin-top: 18px; }
 .create-wall-content .post-attachment-row { margin-top: 8px; }
 .create-wall-content .dialog-error { min-height: 22px; }
+
+
+/* People list: align the scroll area directly between the fixed app bars */
+.people-content {
+    margin: 60px 0 82px !important;
+    height: calc(100dvh - 142px) !important;
+    min-height: 0;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+.people-search { margin-top: 8px; margin-bottom: 10px; }
+
+/* Login: match the dark glass panels and cool blue accents of Nevka Lite */
+.login-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background:
+        radial-gradient(ellipse at 50% 8%, rgba(50,132,164,.22), transparent 48%),
+        rgb(3,27,39);
+}
+.login-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: max(28px, env(safe-area-inset-top)) 6% max(20px, env(safe-area-inset-bottom));
+}
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 30px 24px 24px;
+    border: 1px solid rgba(190,225,245,.18);
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(19,55,70,.94), rgba(7,31,44,.96));
+    box-shadow: 0 22px 70px rgba(0,0,0,.28);
+    text-align: center;
+}
+.login-mark {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 22px;
+    color: #9cddf5;
+    background: rgba(125,205,245,.13);
+    border: 1px solid rgba(170,225,255,.2);
+    font-size: 30px;
+}
+.login-brand {
+    color: #9cddf5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .28em;
+    margin: 0 0 14px .28em;
+}
+.login-card h1 {
+    margin: 0;
+    font-size: 27px;
+    line-height: 1.2;
+    font-weight: 650;
+}
+.login-subtitle {
+    margin: 9px 0 28px;
+    color: rgba(220,238,247,.62);
+    font-size: 15px;
+}
+.login-label {
+    display: block;
+    text-align: left;
+    margin: 16px 3px 8px;
+    color: rgba(230,244,250,.84);
+    font-size: 14px;
+    font-weight: 600;
+}
+.login-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 15px;
+    border: 1px solid rgba(190,225,245,.17);
+    border-radius: 17px;
+    background: rgba(255,255,255,.055);
+    color: #8edcff;
+}
+.login-field:focus-within {
+    border-color: rgba(142,220,255,.65);
+    box-shadow: 0 0 0 3px rgba(100,190,230,.1);
+}
+.login-field .fa { flex: 0 0 auto; font-size: 17px; }
+.login-field input {
+    min-width: 0;
+    width: 100%;
+    padding: 14px 0;
+    border: 0;
+    outline: 0;
+    border-radius: 0;
+    background: transparent;
+    color: white;
+    font: inherit;
+    font-size: 16px;
+}
+.login-field input::placeholder { color: rgba(220,238,247,.35); }
+.login-error {
+    min-height: 18px;
+    margin: 12px 2px 8px;
+    color: #ffaaa0;
+    text-align: left;
+    font-size: 13px;
+}
+.login-submit {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+    border: 1px solid rgba(175,230,255,.32);
+    border-radius: 17px;
+    background: linear-gradient(110deg, #287e9e, #246b91);
+    color: white;
+    font-size: 17px;
+    font-weight: 650;
+    box-shadow: 0 8px 24px rgba(20,105,145,.22);
+}
+.login-submit:disabled { opacity: .7; }
+.login-register {
+    margin: 24px 4px 0;
+    color: rgba(220,238,247,.48);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.login-register span { color: rgba(220,238,247,.76); }
+.login-footnote {
+    margin: 20px 0 0;
+    color: rgba(220,238,247,.32);
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+@media (max-width: 360px) {
+    .login-card { padding: 25px 18px 20px; }
+    .login-card h1 { font-size: 24px; }
+}
