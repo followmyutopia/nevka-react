@@ -150,6 +150,41 @@ const selectImage = (event) => {
     
 
 
+const sendMessage = async (event) => {
+        event.preventDefault();
+        if (state.sending) return;
+        const text = byId("message-input").value.trim();
+        if (!text && !state.image) return;
+        state.sending = true;
+        const button = byId("message-form").querySelector('button[type="submit"]');
+        button.disabled = true;
+        byId("composer-status").textContent = "Отправка...";
+        try {
+            const json = await request("sendMessage.php", {
+                token, chat: state.chatId, text: "NE5[" + encode(text, chatKey(state.chatId)) + "]", image: state.image, reply: state.replyId
+            });
+            if (json.result === "failure") {
+                handleFailure(json);
+                throw new Error(json.error || "Не удалось отправить сообщение.");
+            }
+            if (json.result !== "success") throw new Error("Не удалось отправить сообщение.");
+            byId("message-input").value = "";
+            byId("composer-status").textContent = "";
+            state.replyId = "";
+            byId("reply-preview").hidden = true;
+            clearImage();
+            state.messagesSnapshot = "";
+            await loadMessages(false);
+            byId("messages-list").scrollTop = byId("messages-list").scrollHeight;
+        } catch (error) {
+            byId("composer-status").textContent = error.message || "Проблемы с соединением.";
+        } finally {
+            state.sending = false;
+            button.disabled = false;
+        }
+    };
+
+    
 const params=new URLSearchParams(location.search);state.chatId=params.get("id")||"";state.chatName=params.get("name")||"Чат";byId("messages-title").textContent=state.chatName;
 byId("back-to-chats").addEventListener("click",()=>location.href="messages.html");
 byId("message-form").addEventListener("submit",sendMessage);byId("message-image").addEventListener("change",selectImage);byId("remove-message-image").addEventListener("click",clearImage);byId("cancel-reply").addEventListener("click",()=>{state.replyId="";byId("reply-preview").hidden=true;});
