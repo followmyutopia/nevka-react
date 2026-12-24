@@ -396,3 +396,11 @@ body.chat-open .conversation { height: 100%; }
 body.chat-open .messages-list { padding-bottom: 140px; }
 body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; bottom: calc(100dvh - var(--app-vh, 100dvh) - var(--app-vv-top, 0px)); }
 @media (max-width: 420px) { .messages-content { height: calc(100dvh - 142px); } }
+
+
+/* Comfortable horizontal gutters for chat rows and composer controls */
+.chat-row { padding-left: 4%; padding-right: 4%; }
+.message-composer { padding-left: 4%; padding-right: 4%; gap: 12px; }
+.composer-icon { width: 38px; flex: 0 0 38px; justify-content: center; }
+.composer-send { width: 42px; flex: 0 0 42px; margin-right: 2px; }
+.reply-preview, .message-image-preview { padding-left: 4%; padding-right: 4%; }
