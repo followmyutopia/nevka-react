@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js"></script>
+</head>
+
+<body>
+    <div id="logincard">
+        <h1>Невка 1 Lite</h1>
+        <br><br>
+        <p>Электронная почта:</p>
+        <input type="email" id="logininput">
+        <p>Пароль:</p>
+        <input type="password" id="passwordinput">
+        <br><br>
+        <button onclick="login()">Войти</button>
+        <p id="errortext"></p>
+        <p>Для регистрации посетите веб-сайт Невки</p>
+    </div>
+
+    <script>
+        if (token) window.location.href = "profile.html";
+
+        let isValidEmail = () => {
+            const atLocation = document.getElementById("logininput").value.trim().lastIndexOf("@");
+            const dotLocation = document.getElementById("logininput").value.trim().lastIndexOf(".");
+            return (
+                atLocation > 0 &&
+                dotLocation > atLocation + 1 &&
+                dotLocation < document.getElementById("logininput").value.trim().length - 1
+            );
+        };
+
+        let login = async () => {
+            if (isValidEmail()) {
+                const formData = new FormData();
+                formData.append("login", document.getElementById("logininput").value.trim());
+                formData.append("password", document.getElementById("passwordinput").value.trim());
+                formData.append("api-key", "qonxod-Kicmad-4puvhy");
+
+                try {
+                    const response = await fetch("https://nevka.selooslino.ru/api/login.php", {
+                        method: "POST",
+                        body: formData,
+                    });
+                    const json = await response.json();
+                    if (json.result == "failure") {
+                        document.getElementById("errortext").textContent = json.error;
+                    } else if (json.result == "success") {
+                        localStorage.setItem("token", json.token);
+                        localStorage.setItem("loggedUser", json.userId);
+                        window.location.href = "profile.html"
+                    }
+                } catch (error) {
+                    document.getElementById("errortext").textContent = "Проблемы с интернетом";
+                }
+            } else {
+                document.getElementById("errortext").textContent = "Введите электронную почту";
+            }
+        };
+    </script>
+</body>
+
+</html>

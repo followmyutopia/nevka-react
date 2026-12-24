@@ -1,0 +1,74 @@
+/* This is styles draft, the styles will be updated later */
+
+* {
+  box-sizing: border-box;
+}
+
+.clearfix::after {
+  content: "";
+  clear: both;
+  display: table;
+}
+
+body {
+    background-color: rgb(3, 27, 39);
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 16px;
+}
+
+input {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid white;
+    padding: 12px;
+    border-radius: 100px;
+    color: white;
+    font-size: 16px;
+}
+
+#logincard {
+    text-align: center;
+}
+
+#errortext {
+    color: orange
+}
+
+#header {
+    height: 60px;
+    background-color: black;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    align-content:space-evenly;
+    font-weight: bold;
+}
+
+#footer {
+    height: 100px;
+    background-color: black;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+.tab {
+    width: 25%;
+    height: 100%;
+    float: left;
+    text-align: center;
+    text-decoration: none;
+    color: white;
+    align-content: center;
+}
+
+.active {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+#content {
+    margin-top: 80px;
+}
