@@ -167,20 +167,23 @@
             return;
         }
         list.innerHTML = state.messages.map((item) => {
-            const mine = item.me === "true";
-            const rawText = String(item.text || "");
+            const mine = String(item.me) === "true";
+            const rawText = String(item.text ?? item.message ?? item.content ?? "");
             const decodedText = decodeNE5(rawText, state.chatId);
-            let decodedReply = String(item.reply || "");
+            let decodedReply = String(item.reply ?? item.replyText ?? "");
+            const imageSrc = item.image || item.imageUrl || item.photo || "";
             if (/^Вы: NE5\[/.test(decodedReply) && decodedReply.endsWith("]")) decodedReply = "Вы: " + decode(decodedReply.slice(8, -1), chatKey(state.chatId));
             else decodedReply = decodeNE5(decodedReply, state.chatId);
-            const text = messageText(decodedText).trim() === "" && rawText.startsWith("NE5[")
-                ? "[Не удалось расшифровать сообщение]"
-                : messageText(decodedText);
+            const decodedDisplay = messageText(decodedText);
+            const text = decodedDisplay.trim() === "" && rawText.startsWith("NE5[")
+                ? "[Не удалось расшифровать сообщение — проверьте ключ чата]"
+                : decodedDisplay;
             const reply = messageText(decodedReply);
+            const visibleText = text || (!imageSrc && !reply ? "[Сообщение без текста]" : "");
             return '<article class="chat-bubble ' + (mine ? "mine" : "theirs") + '" data-message-id="' + escapeHtml(item.id) + '">' +
                 (reply ? '<div class="bubble-reply"><i class="fa fa-reply"></i> ' + escapeHtml(reply) + '</div>' : '') +
-                (text ? '<div class="bubble-text">' + escapeHtml(text) + '</div>' : '') +
-                (item.image ? '<img class="bubble-image" src="' + escapeHtml(item.image) + '" alt="Изображение в сообщении" loading="lazy">' : '') +
+                (visibleText ? '<div class="bubble-text">' + escapeHtml(visibleText) + '</div>' : '') +
+                (imageSrc ? '<img class="bubble-image" src="' + escapeHtml(imageSrc) + '" alt="Изображение в сообщении" loading="lazy">' : '') +
                 '<div class="bubble-meta"><i class="fa ' + (item.isUnread === "1" ? "fa-circle" : "fa-check-circle") + '"></i><span>' +
                 escapeHtml(item.formattedTime || "") + '</span></div></article>';
         }).join("");
@@ -188,7 +191,7 @@
             const item = state.messages.find((message) => String(message.id) === bubble.dataset.messageId);
             if (!item) return;
             state.replyId = String(item.id);
-            byId("reply-preview-text").textContent = "Ответ на: " + (messageText(decodeNE5(item.text || "", state.chatId)) || "(изображение)");
+            byId("reply-preview-text").textContent = "Ответ на: " + (messageText(decodeNE5(String(item.text ?? item.message ?? item.content ?? ""), state.chatId)) || "(изображение)");
             byId("reply-preview").hidden = false;
             byId("message-input").focus();
         }));
