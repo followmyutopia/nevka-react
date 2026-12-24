@@ -1,16 +1,16 @@
-/* This is styles draft, the styles will be updated later */
+/* Shared mobile-lite styles */
 
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
-.clearfix::after {
-  content: "";
-  clear: both;
-  display: table;
+[hidden] {
+    display: none !important;
 }
 
 body {
+    margin: 0;
+    padding: 0;
     background-color: rgb(3, 27, 39);
     color: white;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -19,56 +19,318 @@ body {
 
 input {
     background-color: rgba(255, 255, 255, 0.1);
-    border: 1px solid white;
+    border: 1px solid rgba(255, 255, 255, 0.35);
     padding: 12px;
     border-radius: 100px;
     color: white;
     font-size: 16px;
+    width: 100%;
+}
+
+button {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 100px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: 0.65;
 }
 
 #logincard {
     text-align: center;
+    padding: 24px;
 }
 
 #errortext {
-    color: orange
+    color: orange;
 }
 
 #header {
     height: 60px;
     background-color: black;
-    position: absolute;
+    position: fixed;
+    z-index: 5;
     top: 0;
     left: 0;
     right: 0;
-    text-align: center;
-    align-content:space-evenly;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-weight: bold;
 }
 
-#footer {
-    height: 100px;
-    background-color: black;
+.header-button {
     position: absolute;
+    right: 12px;
+    padding: 7px 13px;
+}
+
+#content {
+    margin: 76px 0 112px;
+    padding: 0 3%;
+}
+
+#footer {
+    height: 76px;
+    background-color: black;
+    position: fixed;
+    z-index: 5;
     bottom: 0;
     left: 0;
     right: 0;
+    display: flex;
 }
 
 .tab {
     width: 25%;
     height: 100%;
-    float: left;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     text-decoration: none;
     color: white;
-    align-content: center;
+    font-size: 13px;
+    padding: 4px;
 }
 
 .active {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-#content {
-    margin-top: 80px;
+/* Profile */
+
+.message {
+    text-align: center;
+    color: lightslategray;
+    padding: 24px 12px;
+}
+
+.error {
+    color: orange;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    min-height: 132px;
+    gap: 16px;
+    padding: 4px 0 14px;
+}
+
+.profile-avatar {
+    width: 124px;
+    height: 124px;
+    flex: 0 0 124px;
+    object-fit: cover;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.profile-identity {
+    min-width: 0;
+}
+
+.profile-name {
+    font-size: clamp(24px, 7vw, 32px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.profile-online {
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+.profile-online.online {
+    color: lightgreen;
+}
+
+.profile-online.offline {
+    color: lightslategray;
+}
+
+.profile-status {
+    font-size: 18px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    margin: 8px 4px 12px;
+}
+
+.text-button {
+    display: block;
+    margin: 0 auto 18px;
+    border: 0;
+    background: transparent;
+    color: lightslategray;
+}
+
+.profile-details {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 22px;
+    padding: 14px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-wrap: anywhere;
+    font-size: 17px;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 2px 0 22px;
+}
+
+.round-button {
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 26px;
+}
+
+.wall-post {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 22px;
+    padding: 14px;
+    margin: 0 0 14px;
+    overflow: hidden;
+}
+
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    margin-bottom: 10px;
+}
+
+.post-avatar {
+    width: 46px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.post-author-name {
+    font-size: 16px;
+}
+
+.post-time {
+    color: lightslategray;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.post-text {
+    font-size: 17px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 8px 0;
+}
+
+.post-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 520px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-top: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.post-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.like-button {
+    padding: 8px 13px;
+}
+
+.like-button.liked {
+    color: crimson;
+}
+
+.delete-button {
+    margin-left: auto;
+    color: #ff8a8a;
+    border-color: rgba(220, 20, 60, 0.45);
+}
+
+/* Dialogs */
+
+.dialog-backdrop {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.dialog {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgb(12, 43, 56);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dialog h3 {
+    margin: 0 0 18px;
+    font-size: 18px;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.secondary-button {
+    background: transparent;
+}
+
+.danger-button {
+    background: rgba(220, 20, 60, 0.2);
+    border-color: crimson;
+}
+
+@media (max-width: 360px) {
+    .profile-avatar {
+        width: 104px;
+        height: 104px;
+        flex-basis: 104px;
+        border-radius: 25px;
+    }
+
+    .profile-top {
+        min-height: 112px;
+        gap: 12px;
+    }
+
+    .profile-name {
+        font-size: 25px;
+    }
 }
