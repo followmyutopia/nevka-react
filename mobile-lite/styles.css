@@ -404,3 +404,33 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
 .composer-icon { width: 38px; flex: 0 0 38px; justify-content: center; }
 .composer-send { width: 42px; flex: 0 0 42px; margin-right: 2px; }
 .reply-preview, .message-image-preview { padding-left: 4%; padding-right: 4%; }
+
+
+/* Prevent message bubbles from collapsing inside the scrolling flex list */
+.messages-list {
+    align-items: stretch;
+}
+
+.chat-bubble {
+    flex: 0 0 auto;
+    min-height: 38px;
+    width: fit-content;
+    max-width: 84%;
+}
+
+.chat-bubble.mine {
+    align-self: flex-end;
+}
+
+.chat-bubble.theirs {
+    align-self: flex-start;
+}
+
+.bubble-text {
+    display: block;
+    min-height: 22px;
+    color: #fff;
+    line-height: 1.4;
+    visibility: visible;
+    opacity: 1;
+}
