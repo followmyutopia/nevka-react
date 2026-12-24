@@ -614,3 +614,24 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
 .person-actions { padding-left: 0; padding-right: 0; }
 .profile-actions { padding: 0; margin: 18px 0 20px; }
 #header .header-icon-button { position: absolute; right: 12px; top: 9px; }
+
+
+/* Feed screen */
+.feed-content { padding: 0 0 24px !important; }
+.feed-create-button { width: 94%; margin: 12px auto 18px; }
+.feed-list { width: 100%; }
+.feed-post { width: 94%; margin: 0 3% 14px; }
+.feed-author { display: flex; align-items: center; gap: 10px; min-height: 50px; margin-bottom: 10px; color: inherit; text-decoration: none; }
+.feed-author-info { min-width: 0; display: flex; flex-direction: column; justify-content: space-around; gap: 3px; }
+.feed-author .post-author-name { font-size: 18px; }
+.feed-post-image { width: 100%; }
+.feed-like-button { display: inline-flex; align-items: center; gap: 9px; min-width: 42px; justify-content: center; }
+.feed-like-button .fa { font-size: 18px; }
+.feed-like-button.liked { color: crimson; }
+.feed-footer { min-height: 56px; padding: 14px 12px 100px; text-align: center; color: lightslategray; font-size: 14px; }
+.create-wall-content { padding: 18px 5% 36px !important; }
+.create-wall-label { display: block; margin: 8px 2px; font-size: 20px; }
+.create-wall-content textarea { min-height: 170px; margin: 4px 0 8px; }
+.create-wall-submit { margin-top: 18px; }
+.create-wall-content .post-attachment-row { margin-top: 8px; }
+.create-wall-content .dialog-error { min-height: 22px; }
