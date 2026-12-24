@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <title>Профиль — Невка Lite</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script src="script.js"></script>
 </head>
 <body>
@@ -35,8 +36,8 @@
             </div>
 
             <div class="profile-actions">
-                <button type="button" class="round-button" title="Создать запись" onclick="showNotImplemented('Создание записи')">✎</button>
-                <button type="button" class="round-button" title="Настройки" onclick="showNotImplemented('Настройки')">⚙</button>
+                <button type="button" class="round-button" title="Создать запись" onclick="openPostDialog()"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></button>
+                <button type="button" class="round-button" title="Настройки" onclick="showNotImplemented('Настройки')"><i class="fa fa-cog" aria-hidden="true"></i></button>
             </div>
         </section>
 
@@ -48,10 +49,10 @@
     </main>
 
     <div id="footer">
-        <a href="feed.html" class="tab">Лента</a>
-        <a href="people.html" class="tab">Люди</a>
-        <a href="messages.html" class="tab">Сообщения</a>
-        <a href="profile.html" class="tab active">Профиль</a>
+        <a href="feed.html" class="tab"><i class="fa fa-home"></i><span>Лента</span></a>
+        <a href="people.html" class="tab"><i class="fa fa-users"></i><span>Люди</span></a>
+        <a href="messages.html" class="tab"><i class="fa fa-comments"></i><span>Сообщения</span></a>
+        <a href="profile.html" class="tab active"><i class="fa fa-user"></i><span>Профиль</span></a>
     </div>
 
     <div id="status-dialog" class="dialog-backdrop" hidden>
@@ -62,6 +63,22 @@
                 <button type="button" class="secondary-button" id="cancel-status">Отменить</button>
                 <button type="submit">Установить</button>
             </div>
+        </form>
+    </div>
+
+    <div id="post-dialog" class="dialog-backdrop" hidden>
+        <form id="post-form" class="dialog post-dialog">
+            <div class="dialog-heading"><h3>Написать пост</h3><button type="button" class="icon-button" id="close-post" aria-label="Закрыть"><i class="fa fa-times"></i></button></div>
+            <label for="post-input">Пост:</label>
+            <textarea id="post-input" maxlength="1023" rows="6" placeholder="Что нового?"></textarea>
+            <div class="post-attachment-row">
+                <label for="post-image-input" class="attach-button"><i class="fa fa-picture-o"></i> Добавить изображение</label>
+                <input id="post-image-input" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+                <span id="post-image-name" class="attachment-name">Можно добавить изображение</span>
+            </div>
+            <div id="post-image-preview-wrap" class="post-image-preview-wrap" hidden><img id="post-image-preview" alt="Предпросмотр изображения"><button type="button" class="secondary-button" id="remove-post-image">Убрать изображение</button></div>
+            <p id="post-error" class="dialog-error" role="alert"></p>
+            <div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-post">Отменить</button><button type="submit" id="publish-post">Опубликовать</button></div>
         </form>
     </div>
 
@@ -79,6 +96,9 @@
         let userData = null;
         let postToDelete = null;
         let refreshTimer = null;
+        let wallHasLoaded = false;
+        let wallSnapshot = null;
+        let selectedPostImage = "";
 
         const byId = (id) => document.getElementById(id);
 
@@ -166,7 +186,7 @@
         };
 
         const loadWall = async () => {
-            byId("wall-loading").hidden = false;
+            if (!wallHasLoaded) byId("wall-loading").hidden = false;
             try {
                 const json = await apiRequest("getWall.php", { id: loggedUser });
                 if (json.result === "failure") {
@@ -180,11 +200,18 @@
                 } else if (json.result !== "empty") {
                     throw new Error("Не удалось загрузить стену");
                 }
-                renderWall(posts);
+                const snapshot = JSON.stringify(posts);
+                if (snapshot !== wallSnapshot) {
+                    renderWall(posts);
+                    wallSnapshot = snapshot;
+                }
+                wallHasLoaded = true;
             } catch (error) {
                 console.error("Wall loading error:", error);
-                byId("wall-empty").textContent = error.message || "Не удалось загрузить записи";
-                byId("wall-empty").hidden = false;
+                if (!wallHasLoaded) {
+                    byId("wall-empty").textContent = error.message || "Не удалось загрузить записи";
+                    byId("wall-empty").hidden = false;
+                }
             } finally {
                 byId("wall-loading").hidden = true;
             }
@@ -263,6 +290,76 @@
             });
         };
 
+        const openPostDialog = () => {
+            byId("post-input").value = "";
+            byId("post-error").textContent = "";
+            clearPostImage();
+            byId("post-dialog").hidden = false;
+            byId("post-input").focus();
+        };
+        const closePostDialog = () => { byId("post-dialog").hidden = true; };
+        const clearPostImage = () => {
+            selectedPostImage = "";
+            byId("post-image-input").value = "";
+            byId("post-image-name").textContent = "Можно добавить изображение";
+            byId("post-image-preview-wrap").hidden = true;
+            byId("post-image-preview").removeAttribute("src");
+        };
+        const choosePostImage = (event) => {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const validType = ["image/jpeg", "image/png"].includes(file.type);
+            const validExtension = /\.(jpe?g|png)$/i.test(file.name);
+            if (!validType || !validExtension) {
+                byId("post-error").textContent = "Можно прикрепить только JPG, JPEG или PNG.";
+                clearPostImage();
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                selectedPostImage = String(reader.result || "");
+                byId("post-image-name").textContent = file.name;
+                byId("post-image-preview").src = selectedPostImage;
+                byId("post-image-preview-wrap").hidden = false;
+                byId("post-error").textContent = "";
+            };
+            reader.onerror = () => {
+                byId("post-error").textContent = "Не удалось прочитать изображение.";
+                clearPostImage();
+            };
+            reader.readAsDataURL(file);
+        };
+        const publishPost = async (event) => {
+            event.preventDefault();
+            const text = byId("post-input").value.trim();
+            if (!text && !selectedPostImage) {
+                byId("post-error").textContent = "Пост не может быть пустым.";
+                return;
+            }
+            const button = byId("publish-post");
+            button.disabled = true;
+            button.textContent = "Публикация...";
+            byId("post-error").textContent = "";
+            try {
+                const json = await apiRequest("postWall.php", { token, text, image: selectedPostImage });
+                if (json.result === "failure") {
+                    handleApiFailure(json);
+                    byId("post-error").textContent = json.error || "Не удалось опубликовать запись.";
+                } else if (json.result === "success") {
+                    closePostDialog();
+                    wallSnapshot = null;
+                    await loadWall();
+                } else {
+                    byId("post-error").textContent = "Не удалось опубликовать запись.";
+                }
+            } catch (error) {
+                console.error("Post creation error:", error);
+                byId("post-error").textContent = "Проблемы с интернетом.";
+            } finally {
+                button.disabled = false;
+                button.textContent = "Опубликовать";
+            }
+        };
         const openStatusDialog = () => {
             byId("status-input").value = userData ? (userData.status || "") : "";
             byId("status-dialog").hidden = false;
@@ -335,6 +432,11 @@
         };
 
         byId("edit-status-button").addEventListener("click", openStatusDialog);
+        byId("post-form").addEventListener("submit", publishPost);
+        byId("post-image-input").addEventListener("change", choosePostImage);
+        byId("remove-post-image").addEventListener("click", clearPostImage);
+        byId("cancel-post").addEventListener("click", closePostDialog);
+        byId("close-post").addEventListener("click", closePostDialog);
         byId("status-form").addEventListener("submit", setStatus);
         byId("cancel-status").addEventListener("click", closeStatusDialog);
         byId("cancel-delete").addEventListener("click", closeDeleteDialog);
