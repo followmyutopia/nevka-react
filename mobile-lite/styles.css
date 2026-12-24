@@ -784,3 +784,7 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
   line-height: 1.2;
 }
 .agreement-actions > .auth-accept { width: auto; }
+
+.login-footnote + .login-footnote {
+    margin-top: 4px;
+}
