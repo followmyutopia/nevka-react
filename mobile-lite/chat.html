@@ -83,44 +83,6 @@ const messageText = (text) => {
     };
 
     
-const renderMessages = () => {
-        const list = byId("messages-list");
-        if (!state.messages.length) {
-            list.innerHTML = '<div class="message">Сообщений нет</div>';
-            return;
-        }
-        list.innerHTML = state.messages.map((item) => {
-            const mine = String(item.me) === "true";
-            const rawText = String(item.text ?? item.message ?? item.content ?? "");
-            const decodedText = decodeNE5(rawText, state.chatId);
-            let decodedReply = String(item.reply ?? item.replyText ?? "");
-            const imageSrc = item.image || item.imageUrl || item.photo || "";
-            if (/^Вы: NE5\[/.test(decodedReply) && decodedReply.endsWith("]")) decodedReply = "Вы: " + decode(decodedReply.slice(8, -1), chatKey(state.chatId));
-            else decodedReply = decodeNE5(decodedReply, state.chatId);
-            const decodedDisplay = messageText(decodedText);
-            const text = decodedDisplay.trim() === "" && rawText.startsWith("NE5[")
-                ? "[Не удалось расшифровать сообщение — проверьте ключ чата]"
-                : decodedDisplay;
-            const reply = messageText(decodedReply);
-            const visibleText = text || (!imageSrc && !reply ? "[Сообщение без текста]" : "");
-            return '<article class="chat-bubble ' + (mine ? "mine" : "theirs") + '" data-message-id="' + escapeHtml(item.id) + '">' +
-                (reply ? '<div class="bubble-reply"><i class="fa fa-reply"></i> ' + escapeHtml(reply) + '</div>' : '') +
-                (visibleText ? '<div class="bubble-text">' + escapeHtml(visibleText) + '</div>' : '') +
-                (imageSrc ? '<img class="bubble-image" src="' + escapeHtml(imageSrc) + '" alt="Изображение в сообщении" loading="lazy">' : '') +
-                '<div class="bubble-meta"><i class="fa ' + (item.isUnread === "1" ? "fa-circle" : "fa-check-circle") + '"></i><span>' +
-                escapeHtml(item.formattedTime || "") + '</span></div></article>';
-        }).join("");
-        list.querySelectorAll(".chat-bubble").forEach((bubble) => bubble.addEventListener("click", () => {
-            const item = state.messages.find((message) => String(message.id) === bubble.dataset.messageId);
-            if (!item) return;
-            state.replyId = String(item.id);
-            byId("reply-preview-text").textContent = "Ответ на: " + (messageText(decodeNE5(String(item.text ?? item.message ?? item.content ?? ""), state.chatId)) || "(изображение)");
-            byId("reply-preview").hidden = false;
-            byId("message-input").focus();
-        }));
-    };
-
-    
 const loadMessages = async (initial = false) => {
         if (!state.chatId || state.messagesLoading) return;
         state.messagesLoading = true;
@@ -186,6 +148,7 @@ const selectImage = (event) => {
     };
 
     
+
 
 const params=new URLSearchParams(location.search);state.chatId=params.get("id")||"";state.chatName=params.get("name")||"Чат";byId("messages-title").textContent=state.chatName;
 byId("back-to-chats").addEventListener("click",()=>location.href="messages.html");
