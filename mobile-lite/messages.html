@@ -142,10 +142,8 @@
                 state.chatsSnapshot = snapshot;
                 renderChats();
             }
-            byId("messages-refresh").classList.remove("refresh-error");
         } catch (error) {
             console.error("getChats:", error);
-            byId("messages-refresh").classList.add("refresh-error");
             if (initial && !state.chats.length) byId("chats-list").innerHTML =
                 '<div class="message error">' + escapeHtml(error.message || "Проблемы с соединением.") + '</div>';
         } finally {
@@ -187,7 +185,7 @@
             const item = state.messages.find((message) => String(message.id) === bubble.dataset.messageId);
             if (!item) return;
             state.replyId = String(item.id);
-            byId("reply-preview-text").textContent = "Ответ на: " + (messageText(item.text || "") || "(изображение)");
+            byId("reply-preview-text").textContent = "Ответ на: " + (messageText(decodeNE5(item.text || "", state.chatId)) || "(изображение)");
             byId("reply-preview").hidden = false;
             byId("message-input").focus();
         }));
@@ -215,10 +213,8 @@
                 renderMessages();
                 if (nearBottom || initial) list.scrollTop = list.scrollHeight;
             }
-            byId("messages-refresh").classList.remove("refresh-error");
         } catch (error) {
             console.error("getMessages:", error);
-            byId("messages-refresh").classList.add("refresh-error");
             if (initial) byId("conversation-loading").textContent = error.message || "Проблемы с соединением.";
         } finally {
             state.messagesLoading = false;
