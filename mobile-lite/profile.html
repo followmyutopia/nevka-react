@@ -11,7 +11,7 @@
 <body>
     <div id="header">
         Профиль
-        <button class="header-button" onclick="logout()">Выйти</button>
+        <button class="header-icon-button" type="button" onclick="window.location.href='settings.html'" aria-label="Настройки" title="Настройки"><i class="fa fa-cog"></i></button>
     </div>
 
     <main id="content">
@@ -36,8 +36,7 @@
             </div>
 
             <div class="profile-actions">
-                <button type="button" class="round-button" title="Создать запись" onclick="openPostDialog()"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></button>
-                <button type="button" class="round-button" title="Настройки" onclick="showNotImplemented('Настройки')"><i class="fa fa-cog" aria-hidden="true"></i></button>
+                <button type="button" class="wide-action-button" onclick="openPostDialog()">Написать пост</button>
             </div>
         </section>
 
