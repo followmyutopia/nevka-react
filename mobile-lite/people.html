@@ -70,7 +70,7 @@
    $("people-list").querySelectorAll(".people-row").forEach(row => {
      row.addEventListener("click", event => {
        if (event.target.closest(".people-message-button")) {
-         location.href = "messages.html?id=" + encodeURIComponent(row.dataset.id) + "&name=" + encodeURIComponent(row.dataset.name);
+         location.href = "chat.html?id=" + encodeURIComponent(row.dataset.id) + "&name=" + encodeURIComponent(row.dataset.name);
        } else {
          location.href = "person.html?id=" + encodeURIComponent(row.dataset.id) + "&name=" + encodeURIComponent(row.dataset.name);
        }
