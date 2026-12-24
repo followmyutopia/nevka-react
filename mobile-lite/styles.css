@@ -576,3 +576,25 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
     color: inherit;
     font-size: 21px;
 }
+
+
+/* Settings screen, following the native app's section layout */
+.settings-content { display:block; overflow-y:auto; padding: 14px 4% 36px !important; }
+.settings-section { margin: 0 0 24px; }
+.settings-section h2 { font-size:25px; margin: 12px 0 18px; }
+.settings-section h3 { font-size:21px; margin: 20px 0 12px; }
+.settings-label { display:block; font-size:17px; margin: 12px 2px 7px; }
+.settings-input { display:block; width:100%; min-height:44px; padding:11px 14px; border:1px solid rgba(255,255,255,.2); border-radius:22px; background:rgba(255,255,255,.04); color:inherit; font:inherit; font-size:17px; }
+.settings-textarea { min-height:100px; resize:vertical; }
+.settings-action { margin-top:12px; cursor:pointer; }
+.settings-action:disabled { opacity:.5; }
+.settings-status { min-height:20px; text-align:center; color:orange; font-size:15px; overflow-wrap:anywhere; }
+.avatar-comparison { display:flex; gap:5%; justify-content:space-evenly; margin:10px 0 16px; text-align:center; }
+.avatar-comparison > div { width:47%; display:flex; flex-direction:column; align-items:center; gap:10px; font-size:17px; }
+.avatar-comparison img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:24px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.04); }
+.settings-info-row { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:17px; margin:12px 0; }
+.settings-fixed { white-space:nowrap; color:lightgreen; font-size:15px; }
+.settings-note { font-size:14px; color:lightslategray; line-height:1.45; text-align:center; margin:8px 4px 16px; }
+.settings-bottom { padding-top:12px; }
+.settings-logout { border-color:rgba(220,20,60,.65); color:crimson; }
+.settings-version { text-align:center; color:lightslategray; font-size:15px; margin:18px 0 10px; }
