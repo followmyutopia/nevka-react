@@ -1,5 +1,19 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"><meta charset="utf-8"><title>Чат — Nevka</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"><script src="script.js"></script></head>
+<html lang="ru"><head><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"><meta charset="utf-8"><title>Чат — Nevka</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"><script>
+const API_URL = "https://nevka.selooslino.ru/api";
+const API_KEY = "qonxod-Kicmad-4puvhy";
+let token = localStorage.getItem("token");
+let loggedUser = localStorage.getItem("loggedUser");
+const logout = () => { localStorage.clear(); window.location.href = "index.html"; };
+const getUserData = async (id) => {
+  const formData = new FormData();
+  formData.append("id", id);
+  formData.append("token", token);
+  formData.append("api-key", API_KEY);
+  const response = await fetch(API_URL + "/getUserData.php", { method: "POST", body: formData });
+  return await response.json();
+};
+</script></head>
 <body class="chat-open"><div id="header"><button id="back-to-chats" class="messages-back" type="button" aria-label="К списку чатов"><i class="fa fa-chevron-left"></i></button><span id="messages-title">Чат</span></div>
 <main id="content" class="messages-content"><section id="conversation" class="conversation"><div id="conversation-loading" class="message">Загрузка сообщений...</div><div id="messages-list" class="messages-list" hidden></div>
 <div class="composer-dock"><div id="reply-preview" class="reply-preview" hidden><i class="fa fa-reply"></i><span id="reply-preview-text"></span><button id="cancel-reply" type="button" aria-label="Отменить ответ"><i class="fa fa-times"></i></button></div>
