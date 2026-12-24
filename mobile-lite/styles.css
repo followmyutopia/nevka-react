@@ -543,7 +543,6 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
 .people-row { padding-left: 4%; padding-right: 4%; }
 
 /* Wide labeled actions used by people and profile screens */
-.people-message-button,
 .wide-action-button {
     display: flex;
     align-items: center;
@@ -559,9 +558,18 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
     font-size: 17px;
     text-align: center;
 }
-.people-message-button { flex: 0 0 auto; margin-top: 10px; }
-.people-row { flex-wrap: wrap; }
-.people-info { flex-basis: calc(100% - 90px); }
+.people-list .people-message-button {
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    flex: 0 0 54px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 23px;
+}
+.people-row { flex-wrap: nowrap; }
+.people-info { flex-basis: auto; }
 .person-actions { display:block; padding: 8px 3% 20px; }
 .profile-actions { display:block; width:100%; padding: 12px 0; }
 .header-icon-button {
