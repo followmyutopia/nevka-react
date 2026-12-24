@@ -822,3 +822,20 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
 .auth-card #signup-extra[hidden] { display:none !important; }
 .auth-card .login-submit { margin-top:12px; }
 @media(max-width:360px){ .auth-card{padding:20px 16px;} .login-logo{width:100px;height:100px;} }
+
+
+/* Keep both agreement actions exactly aligned */
+.agreement-actions { align-items: stretch; }
+.agreement-actions > .auth-secondary,
+.agreement-actions > .auth-accept {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 12px;
+  line-height: 1.2;
+}
+.agreement-actions > .auth-accept { width: auto; }
