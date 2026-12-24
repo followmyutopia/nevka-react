@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     <meta charset="utf-8">
     <title>Сообщения — Nevka</title>
     <link rel="stylesheet" href="styles.css">
@@ -12,7 +12,6 @@
     <div id="header">
         <button id="back-to-chats" class="messages-back" type="button" aria-label="К списку чатов" hidden><i class="fa fa-chevron-left"></i></button>
         <span id="messages-title">Сообщения</span>
-        <span id="messages-refresh" class="messages-refresh" title="Обновление по HTTP"><i class="fa fa-circle"></i></span>
     </div>
     <main id="content" class="messages-content">
         <div id="messages-loading" class="message">Загрузка...</div>
@@ -20,6 +19,7 @@
         <section id="conversation" class="conversation" hidden>
             <div id="conversation-loading" class="message">Загрузка сообщений...</div>
             <div id="messages-list" class="messages-list" hidden></div>
+            <div class="composer-dock">
             <div id="reply-preview" class="reply-preview" hidden>
                 <i class="fa fa-reply"></i>
                 <span id="reply-preview-text"></span>
@@ -36,6 +36,7 @@
                 <textarea id="message-input" maxlength="1023" rows="1" placeholder="Сообщение..." aria-label="Сообщение"></textarea>
                 <button type="submit" class="composer-send" aria-label="Отправить"><i class="fa fa-paper-plane-o"></i></button>
             </form>
+            </div>
         </section>
     </main>
     <div id="footer">
@@ -47,6 +48,16 @@
 <script>
 (() => {
     const byId = (id) => document.getElementById(id);
+    const CHAT_KEY = "fugnip-daspYq-9bejca";
+    const V_SEG = [[0x20, 0xd7ff], [0xe000, 0x10ffff]];
+    const V_LEN = 0x10f7e0;
+    const fPtr = (cp) => cp >= V_SEG[0][0] && cp <= V_SEG[0][1] ? cp - V_SEG[0][0] : cp >= V_SEG[1][0] && cp <= V_SEG[1][1] ? V_SEG[0][1] - V_SEG[0][0] + 1 + (cp - 0xe000) : fPtr(0xfffd);
+    const fRaw = (idx) => idx <= V_SEG[0][1] - V_SEG[0][0] ? 0x20 + idx : 0xe000 + (idx - ((V_SEG[0][1] - V_SEG[0][0]) + 1));
+    const transformPointer = (key) => Array.from(key).reduce((h, c) => (Math.imul(h, 0x1f) + c.charCodeAt(0)) >>> 0, 0);
+    const encode = (value, key) => { const sig = transformPointer(key); return Array.from(value).map((char, i) => String.fromCodePoint(fRaw((fPtr(char.codePointAt(0)) + sig + i * 0x25) % V_LEN))).join(""); };
+    const decode = (value, key) => { const sig = transformPointer(key); return Array.from(value).map((char, i) => { const delta = (fPtr(char.codePointAt(0)) - (sig + i * 0x25)) % V_LEN; return String.fromCodePoint(fRaw(((delta % V_LEN) + V_LEN) % V_LEN)); }).join(""); };
+    const chatKey = (id) => CHAT_KEY + (String(loggedUser) <= String(id) ? "-chat-" + loggedUser + "-" + id : "-chat-" + id + "-" + loggedUser);
+    const decodeNE5 = (value, id) => /^NE5\[/.test(value) && value.endsWith("]") ? decode(value.slice(4, -1), chatKey(id)) : value;
     const state = {
         chats: [], messages: [], chatId: "", chatName: "", replyId: "",
         image: "", chatsSnapshot: "", messagesSnapshot: "", chatsTimer: null,
@@ -83,7 +94,7 @@
         const chats = json.chats.slice();
         chats.pop();
         return chats.map((chat) => {
-            let lastText = chat.lastText || "";
+            let lastText = decodeNE5(chat.lastText || "", chat.id);
             if (/^NE[1-8]\[/.test(lastText) && lastText.endsWith("]")) {
                 lastText = /^NE5\[/.test(lastText) ? "Зашифрованное сообщение" :
                     (/^NE[678]\[/.test(lastText) ? "Обновите приложение" : "Устаревшее шифрование");
@@ -159,8 +170,12 @@
         }
         list.innerHTML = state.messages.map((item) => {
             const mine = item.me === "true";
-            const text = messageText(item.text || "");
-            const reply = messageText(item.reply || "");
+            const decodedText = decodeNE5(item.text || "", state.chatId);
+            let decodedReply = item.reply || "";
+            if (/^Вы: NE5\[/.test(decodedReply) && decodedReply.endsWith("]")) decodedReply = "Вы: " + decode(decodedReply.slice(8, -1), chatKey(state.chatId));
+            else decodedReply = decodeNE5(decodedReply, state.chatId);
+            const text = messageText(decodedText);
+            const reply = messageText(decodedReply);
             return '<article class="chat-bubble ' + (mine ? "mine" : "theirs") + '" data-message-id="' + escapeHtml(item.id) + '">' +
                 (reply ? '<div class="bubble-reply"><i class="fa fa-reply"></i> ' + escapeHtml(reply) + '</div>' : '') +
                 (text ? '<div class="bubble-text">' + escapeHtml(text) + '</div>' : '') +
@@ -221,6 +236,7 @@
         state.replyId = "";
         state.image = "";
         state.firstMessagesLoad = true;
+        document.body.classList.add("chat-open");
         byId("messages-title").textContent = state.chatName;
         byId("back-to-chats").hidden = false;
         byId("chats-list").hidden = true;
@@ -233,11 +249,12 @@
         clearImage();
         clearInterval(state.messagesTimer);
         await loadMessages(true);
-        state.messagesTimer = setInterval(() => loadMessages(false), 4000);
+        state.messagesTimer = setInterval(() => loadMessages(false), 2000);
     };
 
     const showChats = () => {
         clearInterval(state.messagesTimer);
+        document.body.classList.remove("chat-open");
         state.chatId = "";
         byId("messages-title").textContent = "Сообщения";
         byId("back-to-chats").hidden = true;
@@ -287,7 +304,7 @@
         byId("composer-status").textContent = "Отправка...";
         try {
             const json = await request("sendMessage.php", {
-                token, chat: state.chatId, text, image: state.image, reply: state.replyId
+                token, chat: state.chatId, text: "NE5[" + encode(text, chatKey(state.chatId)) + "]", image: state.image, reply: state.replyId
             });
             if (json.result === "failure") {
                 handleFailure(json);
@@ -318,6 +335,18 @@
         state.replyId = "";
         byId("reply-preview").hidden = true;
     });
+    const updateViewport = () => {
+        const viewport = window.visualViewport;
+        document.documentElement.style.setProperty("--app-vh", (viewport ? viewport.height : window.innerHeight) + "px");
+        document.documentElement.style.setProperty("--app-vv-top", (viewport ? viewport.offsetTop : 0) + "px");
+    };
+    updateViewport();
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", updateViewport);
+        window.visualViewport.addEventListener("scroll", updateViewport);
+    }
+    window.addEventListener("resize", updateViewport);
+
     byId("message-input").addEventListener("input", (event) => {
         event.target.style.height = "auto";
         event.target.style.height = Math.min(event.target.scrollHeight, 110) + "px";
@@ -334,6 +363,11 @@
     window.addEventListener("beforeunload", () => {
         clearInterval(state.chatsTimer);
         clearInterval(state.messagesTimer);
+        if (window.visualViewport) {
+            window.visualViewport.removeEventListener("resize", updateViewport);
+            window.visualViewport.removeEventListener("scroll", updateViewport);
+        }
+        window.removeEventListener("resize", updateViewport);
     });
 })();
 </script>
