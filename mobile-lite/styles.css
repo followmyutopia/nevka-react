@@ -784,3 +784,41 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
     .login-card { padding: 25px 18px 20px; }
     .login-card h1 { font-size: 24px; }
 }
+
+
+/* Brand logo and original-app style registration flow */
+.login-logo {
+    display:block;
+    width:116px;
+    height:116px;
+    margin:0 auto 22px;
+    object-fit:contain;
+    border-radius:24px;
+}
+.login-register a { color:#9cddf5; text-decoration:none; font-weight:650; }
+.login-register a:active { opacity:.7; }
+.auth-shell {
+    min-height:100vh; min-height:100dvh; display:flex; justify-content:center; align-items:flex-start;
+    padding:max(18px,env(safe-area-inset-top)) 5% max(24px,env(safe-area-inset-bottom));
+}
+.auth-card {
+    width:100%; max-width:480px; margin:auto 0; padding:24px 22px;
+    border:1px solid rgba(190,225,245,.18); border-radius:26px;
+    background:linear-gradient(155deg,rgba(19,55,70,.94),rgba(7,31,44,.97));
+    box-shadow:0 22px 70px rgba(0,0,0,.25);
+}
+.auth-card h1 { margin:8px 0 18px; text-align:center; font-size:26px; line-height:1.2; }
+.auth-logo { display:block; width:76px; height:76px; object-fit:contain; margin:8px auto 12px; border-radius:18px; }
+.auth-back { display:inline-block; color:#9cddf5; text-decoration:none; font-size:14px; margin-bottom:12px; }
+.agreement-card p,.agreement-card li { color:rgba(235,245,250,.82); font-size:15px; line-height:1.55; }
+.agreement-card p { margin:12px 0; }
+.agreement-card ul { padding-left:25px; }
+.agreement-actions { display:flex; align-items:center; gap:12px; margin-top:24px; }
+.agreement-actions > * { flex:1; min-width:0; text-align:center; text-decoration:none; }
+.auth-secondary { min-height:50px; display:flex; justify-content:center; align-items:center; border:1px solid rgba(255,255,255,.2); border-radius:17px; color:#ffb2a9; background:rgba(160,30,30,.15); }
+.auth-accept { min-height:50px; margin:0; }
+.signup-status { min-height:22px; margin-top:14px; }
+.signup-policy { color:rgba(220,238,247,.58); font-size:13px; line-height:1.5; text-align:center; margin:18px 4px 2px; }
+.auth-card #signup-extra[hidden] { display:none !important; }
+.auth-card .login-submit { margin-top:12px; }
+@media(max-width:360px){ .auth-card{padding:20px 16px;} .login-logo{width:100px;height:100px;} }
