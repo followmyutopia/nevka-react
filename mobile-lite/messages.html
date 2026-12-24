@@ -168,11 +168,14 @@
         }
         list.innerHTML = state.messages.map((item) => {
             const mine = item.me === "true";
-            const decodedText = decodeNE5(item.text || "", state.chatId);
-            let decodedReply = item.reply || "";
+            const rawText = String(item.text || "");
+            const decodedText = decodeNE5(rawText, state.chatId);
+            let decodedReply = String(item.reply || "");
             if (/^Вы: NE5\[/.test(decodedReply) && decodedReply.endsWith("]")) decodedReply = "Вы: " + decode(decodedReply.slice(8, -1), chatKey(state.chatId));
             else decodedReply = decodeNE5(decodedReply, state.chatId);
-            const text = messageText(decodedText);
+            const text = messageText(decodedText).trim() === "" && rawText.startsWith("NE5[")
+                ? "[Не удалось расшифровать сообщение]"
+                : messageText(decodedText);
             const reply = messageText(decodedReply);
             return '<article class="chat-bubble ' + (mine ? "mine" : "theirs") + '" data-message-id="' + escapeHtml(item.id) + '">' +
                 (reply ? '<div class="bubble-reply"><i class="fa fa-reply"></i> ' + escapeHtml(reply) + '</div>' : '') +
