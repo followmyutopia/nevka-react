@@ -537,3 +537,42 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
 .person-details { border:1px solid rgba(255,255,255,.22); border-radius:22px; padding:14px; margin:4px 0 20px; display:flex; flex-direction:column; gap:10px; overflow-wrap:anywhere; font-size:17px; }
 .person-actions { display:flex; justify-content:center; padding:4px 0 18px; }
 .person-wall-title { font-size:20px; margin:8px 4px 14px; }
+
+
+/* Match people list gutters to the chat list */
+.people-row { padding-left: 4%; padding-right: 4%; }
+
+/* Wide labeled actions used by people and profile screens */
+.people-message-button,
+.wide-action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 25px;
+    background: rgba(255,255,255,.04);
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+    text-align: center;
+}
+.people-message-button { flex: 0 0 auto; margin-top: 10px; }
+.people-row { flex-wrap: wrap; }
+.people-info { flex-basis: calc(100% - 90px); }
+.person-actions { display:block; padding: 8px 3% 20px; }
+.profile-actions { display:block; width:100%; padding: 12px 0; }
+.header-icon-button {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+    color: inherit;
+    font-size: 21px;
+}
