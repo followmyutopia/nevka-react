@@ -1,26 +1,341 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta charset="utf-8">
+    <title>Сообщения — Nevka</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script src="script.js"></script>
 </head>
 <body>
     <div id="header">
-        Сообщения
-        <button onclick="logout()" style="float: right;">Выйти</button>
+        <button id="back-to-chats" class="messages-back" type="button" aria-label="К списку чатов" hidden><i class="fa fa-chevron-left"></i></button>
+        <span id="messages-title">Сообщения</span>
+        <span id="messages-refresh" class="messages-refresh" title="Обновление по HTTP"><i class="fa fa-circle"></i></span>
     </div>
-    <div id="content">
-        
-    </div>
+    <main id="content" class="messages-content">
+        <div id="messages-loading" class="message">Загрузка...</div>
+        <div id="chats-list" class="chats-list" hidden></div>
+        <section id="conversation" class="conversation" hidden>
+            <div id="conversation-loading" class="message">Загрузка сообщений...</div>
+            <div id="messages-list" class="messages-list" hidden></div>
+            <div id="reply-preview" class="reply-preview" hidden>
+                <i class="fa fa-reply"></i>
+                <span id="reply-preview-text"></span>
+                <button id="cancel-reply" type="button" aria-label="Отменить ответ"><i class="fa fa-times"></i></button>
+            </div>
+            <div id="composer-status" class="composer-status" role="status"></div>
+            <div id="image-preview-wrap" class="message-image-preview" hidden>
+                <img id="message-image-preview" alt="Выбранное изображение">
+                <button id="remove-message-image" type="button" class="secondary-button">Убрать изображение</button>
+            </div>
+            <form id="message-form" class="message-composer">
+                <label for="message-image" class="composer-icon" title="Прикрепить JPG или PNG"><i class="fa fa-picture-o"></i></label>
+                <input id="message-image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+                <textarea id="message-input" maxlength="1023" rows="1" placeholder="Сообщение..." aria-label="Сообщение"></textarea>
+                <button type="submit" class="composer-send" aria-label="Отправить"><i class="fa fa-paper-plane-o"></i></button>
+            </form>
+        </section>
+    </main>
     <div id="footer">
         <a href="feed.html" class="tab"><i class="fa fa-home"></i><span>Лента</span></a>
         <a href="people.html" class="tab"><i class="fa fa-users"></i><span>Люди</span></a>
         <a href="messages.html" class="tab active"><i class="fa fa-comments"></i><span>Сообщения</span></a>
         <a href="profile.html" class="tab"><i class="fa fa-user"></i><span>Профиль</span></a>
     </div>
+<script>
+(() => {
+    const byId = (id) => document.getElementById(id);
+    const state = {
+        chats: [], messages: [], chatId: "", chatName: "", replyId: "",
+        image: "", chatsSnapshot: "", messagesSnapshot: "", chatsTimer: null,
+        messagesTimer: null, chatsLoading: false, messagesLoading: false,
+        sending: false, firstMessagesLoad: true
+    };
+
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    const request = async (endpoint, fields) => {
+        const form = new FormData();
+        Object.entries(fields).forEach(([key, value]) => form.append(key, value ?? ""));
+        form.append("api-key", API_KEY);
+        const response = await fetch(API_URL + "/" + endpoint, { method: "POST", body: form });
+        return response.json();
+    };
+
+    const handleFailure = (json) => {
+        if (json && json.error === "wrong_token") {
+            localStorage.removeItem("token");
+            localStorage.removeItem("loggedUser");
+            window.location.href = "index.html";
+        }
+    };
+
+    const normalizeChats = (json) => {
+        if (json.result === "empty") return [];
+        if (json.result !== "success" || !Array.isArray(json.chats)) {
+            handleFailure(json);
+            throw new Error(json.error || "Не удалось загрузить чаты.");
+        }
+        const chats = json.chats.slice();
+        chats.pop();
+        return chats.map((chat) => {
+            let lastText = chat.lastText || "";
+            if (/^NE[1-8]\[/.test(lastText) && lastText.endsWith("]")) {
+                lastText = /^NE5\[/.test(lastText) ? "Зашифрованное сообщение" :
+                    (/^NE[678]\[/.test(lastText) ? "Обновите приложение" : "Устаревшее шифрование");
+            }
+            return { ...chat, lastText };
+        });
+    };
+
+    const renderChats = () => {
+        const list = byId("chats-list");
+        if (!state.chats.length) {
+            list.innerHTML = '<div class="message">Чатов нет. Перейдите в раздел «Люди» для выбора собеседника.</div>';
+            return;
+        }
+        list.innerHTML = state.chats.map((chat) => {
+            const name = [chat.firstname, chat.lastname].filter(Boolean).join(" ");
+            const online = chat.online === "online";
+            const lastText = chat.lastText || "(изображение)";
+            const prefix = chat.lastTextAuthor == loggedUser ? "Вы: " : "";
+            const unread = chat.isUnread === "1";
+            return '<button class="chat-row" type="button" data-chat-id="' + escapeHtml(chat.id) + '" data-chat-name="' + escapeHtml(name) + '">' +
+                '<img class="chat-avatar" src="' + escapeHtml(chat.avatar || "") + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+                '<span class="chat-main"><span class="chat-heading"><strong>' + escapeHtml(name) + '</strong>' +
+                '<span class="chat-online ' + (online ? "is-online" : "") + '">' + escapeHtml(chat.online || "") + '</span></span>' +
+                '<span class="chat-last"><span>' + escapeHtml(prefix + lastText) + '</span>' +
+                (unread ? '<i class="fa fa-circle unread-dot ' + (chat.lastTextAuthor == loggedUser ? "sent-unread" : "") + '"></i>' : '') +
+                '</span></span></button>';
+        }).join("");
+        list.querySelectorAll(".chat-row").forEach((row) => row.addEventListener("click", () => {
+            openChat(row.dataset.chatId, row.dataset.chatName);
+        }));
+    };
+
+    const loadChats = async (initial = false) => {
+        if (state.chatsLoading) return;
+        state.chatsLoading = true;
+        try {
+            const fields = { token };
+            if (loggedUser === "1") fields.safe = "true";
+            const json = await request("getChats.php", fields);
+            const chats = normalizeChats(json);
+            const snapshot = JSON.stringify(chats);
+            if (snapshot !== state.chatsSnapshot) {
+                state.chats = chats;
+                state.chatsSnapshot = snapshot;
+                renderChats();
+            }
+            byId("messages-refresh").classList.remove("refresh-error");
+        } catch (error) {
+            console.error("getChats:", error);
+            byId("messages-refresh").classList.add("refresh-error");
+            if (initial && !state.chats.length) byId("chats-list").innerHTML =
+                '<div class="message error">' + escapeHtml(error.message || "Проблемы с соединением.") + '</div>';
+        } finally {
+            state.chatsLoading = false;
+            byId("messages-loading").hidden = true;
+            byId("chats-list").hidden = false;
+        }
+    };
+
+    const messageText = (text) => {
+        if (/^NE5\[/.test(text) && text.endsWith("]")) return "Зашифрованное сообщение";
+        if (/^NE[1234]\[/.test(text) && text.endsWith("]")) return "Устаревшее шифрование";
+        if (/^NE[678]\[/.test(text) && text.endsWith("]")) return "Обновите приложение";
+        return text;
+    };
+
+    const renderMessages = () => {
+        const list = byId("messages-list");
+        if (!state.messages.length) {
+            list.innerHTML = '<div class="message">Сообщений нет</div>';
+            return;
+        }
+        list.innerHTML = state.messages.map((item) => {
+            const mine = item.me === "true";
+            const text = messageText(item.text || "");
+            const reply = messageText(item.reply || "");
+            return '<article class="chat-bubble ' + (mine ? "mine" : "theirs") + '" data-message-id="' + escapeHtml(item.id) + '">' +
+                (reply ? '<div class="bubble-reply"><i class="fa fa-reply"></i> ' + escapeHtml(reply) + '</div>' : '') +
+                (text ? '<div class="bubble-text">' + escapeHtml(text) + '</div>' : '') +
+                (item.image ? '<img class="bubble-image" src="' + escapeHtml(item.image) + '" alt="Изображение в сообщении" loading="lazy">' : '') +
+                '<div class="bubble-meta"><i class="fa ' + (item.isUnread === "1" ? "fa-circle" : "fa-check-circle") + '"></i><span>' +
+                escapeHtml(item.formattedTime || "") + '</span></div></article>';
+        }).join("");
+        list.querySelectorAll(".chat-bubble").forEach((bubble) => bubble.addEventListener("click", () => {
+            const item = state.messages.find((message) => String(message.id) === bubble.dataset.messageId);
+            if (!item) return;
+            state.replyId = String(item.id);
+            byId("reply-preview-text").textContent = "Ответ на: " + (messageText(item.text || "") || "(изображение)");
+            byId("reply-preview").hidden = false;
+            byId("message-input").focus();
+        }));
+    };
+
+    const loadMessages = async (initial = false) => {
+        if (!state.chatId || state.messagesLoading) return;
+        state.messagesLoading = true;
+        try {
+            const json = await request("getMessages.php", { token, chat: state.chatId });
+            let messages = [];
+            if (json.result === "success" && Array.isArray(json.messages)) {
+                messages = json.messages.slice();
+                messages.pop();
+            } else if (json.result !== "empty") {
+                handleFailure(json);
+                throw new Error(json.error || "Не удалось загрузить сообщения.");
+            }
+            const snapshot = JSON.stringify(messages);
+            if (snapshot !== state.messagesSnapshot) {
+                const list = byId("messages-list");
+                const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 100;
+                state.messages = messages;
+                state.messagesSnapshot = snapshot;
+                renderMessages();
+                if (nearBottom || initial) list.scrollTop = list.scrollHeight;
+            }
+            byId("messages-refresh").classList.remove("refresh-error");
+        } catch (error) {
+            console.error("getMessages:", error);
+            byId("messages-refresh").classList.add("refresh-error");
+            if (initial) byId("conversation-loading").textContent = error.message || "Проблемы с соединением.";
+        } finally {
+            state.messagesLoading = false;
+            state.firstMessagesLoad = false;
+            byId("conversation-loading").hidden = true;
+            byId("messages-list").hidden = false;
+        }
+    };
+
+    const openChat = async (id, name) => {
+        state.chatId = String(id);
+        state.chatName = name || "Чат";
+        state.messages = [];
+        state.messagesSnapshot = "";
+        state.replyId = "";
+        state.image = "";
+        state.firstMessagesLoad = true;
+        byId("messages-title").textContent = state.chatName;
+        byId("back-to-chats").hidden = false;
+        byId("chats-list").hidden = true;
+        byId("conversation").hidden = false;
+        byId("conversation-loading").hidden = false;
+        byId("conversation-loading").textContent = "Загрузка сообщений...";
+        byId("messages-list").hidden = true;
+        byId("messages-list").innerHTML = "";
+        byId("reply-preview").hidden = true;
+        clearImage();
+        clearInterval(state.messagesTimer);
+        await loadMessages(true);
+        state.messagesTimer = setInterval(() => loadMessages(false), 4000);
+    };
+
+    const showChats = () => {
+        clearInterval(state.messagesTimer);
+        state.chatId = "";
+        byId("messages-title").textContent = "Сообщения";
+        byId("back-to-chats").hidden = true;
+        byId("conversation").hidden = true;
+        byId("chats-list").hidden = false;
+        state.chatsSnapshot = "";
+        loadChats(false);
+    };
+
+    const clearImage = () => {
+        state.image = "";
+        byId("message-image").value = "";
+        byId("image-preview-wrap").hidden = true;
+        byId("message-image-preview").removeAttribute("src");
+    };
+
+    const selectImage = (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (!["image/jpeg", "image/png"].includes(file.type) || !/\.(jpe?g|png)$/i.test(file.name)) {
+            byId("composer-status").textContent = "Поддерживаются только JPG, JPEG и PNG.";
+            clearImage();
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            state.image = String(reader.result || "");
+            byId("message-image-preview").src = state.image;
+            byId("image-preview-wrap").hidden = false;
+            byId("composer-status").textContent = file.name;
+        };
+        reader.onerror = () => {
+            byId("composer-status").textContent = "Не удалось прочитать изображение.";
+            clearImage();
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const sendMessage = async (event) => {
+        event.preventDefault();
+        if (state.sending) return;
+        const text = byId("message-input").value.trim();
+        if (!text && !state.image) return;
+        state.sending = true;
+        const button = byId("message-form").querySelector('button[type="submit"]');
+        button.disabled = true;
+        byId("composer-status").textContent = "Отправка...";
+        try {
+            const json = await request("sendMessage.php", {
+                token, chat: state.chatId, text, image: state.image, reply: state.replyId
+            });
+            if (json.result === "failure") {
+                handleFailure(json);
+                throw new Error(json.error || "Не удалось отправить сообщение.");
+            }
+            if (json.result !== "success") throw new Error("Не удалось отправить сообщение.");
+            byId("message-input").value = "";
+            byId("composer-status").textContent = "";
+            state.replyId = "";
+            byId("reply-preview").hidden = true;
+            clearImage();
+            state.messagesSnapshot = "";
+            await loadMessages(false);
+            byId("messages-list").scrollTop = byId("messages-list").scrollHeight;
+        } catch (error) {
+            byId("composer-status").textContent = error.message || "Проблемы с соединением.";
+        } finally {
+            state.sending = false;
+            button.disabled = false;
+        }
+    };
+
+    byId("back-to-chats").addEventListener("click", showChats);
+    byId("message-form").addEventListener("submit", sendMessage);
+    byId("message-image").addEventListener("change", selectImage);
+    byId("remove-message-image").addEventListener("click", clearImage);
+    byId("cancel-reply").addEventListener("click", () => {
+        state.replyId = "";
+        byId("reply-preview").hidden = true;
+    });
+    byId("message-input").addEventListener("input", (event) => {
+        event.target.style.height = "auto";
+        event.target.style.height = Math.min(event.target.scrollHeight, 110) + "px";
+    });
+
+    if (!token) {
+        window.location.href = "index.html";
+        return;
+    }
+    loadChats(true);
+    state.chatsTimer = setInterval(() => {
+        if (!state.chatId) loadChats(false);
+    }, 5000);
+    window.addEventListener("beforeunload", () => {
+        clearInterval(state.chatsTimer);
+        clearInterval(state.messagesTimer);
+    });
+})();
+</script>
 </body>
 </html>
