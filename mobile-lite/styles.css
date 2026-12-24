@@ -334,7 +334,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 
 .messages-content { display: flex; flex-direction: column; height: calc(100dvh - 188px); min-height: 240px; padding: 0; overflow: hidden; }
-.messages-back { position: absolute; left: 10px; border: 0; background: transparent; padding: 8px 12px; font-size: 19px; }
+.messages-back { position: absolute; left: 12px; top: 9px; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: rgba(255,255,255,.04); color: inherit; font-size: 20px; }
 .messages-refresh { position: absolute; right: 14px; font-size: 9px; color: #58c98a; }
 .messages-refresh.refresh-error { color: #ff8d75; }
 .chats-list { width: 100%; overflow-y: auto; }
