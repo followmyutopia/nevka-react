@@ -38,8 +38,6 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => 
     };
 
     
-const handleFailure=(json)=>{if(json&&json.error==="wrong_token"){localStorage.removeItem("token");localStorage.removeItem("loggedUser");location.href="index.html";}};
-const request=async(endpoint,fields)=>{const form=new FormData();Object.entries(fields).forEach(([key,value])=>form.append(key,value??""));form.append("api-key",API_KEY);const response=await fetch(API_URL+"/"+endpoint,{method:"POST",body:form});return response.json();};
 const messageText = (text) => {
         if (/^NE5\[/.test(text) && text.endsWith("]")) return "Зашифрованное сообщение";
         if (/^NE[1234]\[/.test(text) && text.endsWith("]")) return "Устаревшее шифрование";
