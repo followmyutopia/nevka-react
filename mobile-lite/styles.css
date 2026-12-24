@@ -393,6 +393,6 @@ body.chat-open #content { margin: 60px 0 0 !important; padding: 0 !important; he
 body.chat-open #footer { display: none; }
 body.chat-open .messages-content { height: 100%; margin: 0 !important; }
 body.chat-open .conversation { height: 100%; }
-body.chat-open .messages-list { padding-bottom: 18px; }
+body.chat-open .messages-list { padding-bottom: 140px; }
 body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; bottom: calc(100dvh - var(--app-vh, 100dvh) - var(--app-vv-top, 0px)); }
 @media (max-width: 420px) { .messages-content { height: calc(100dvh - 142px); } }
