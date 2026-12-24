@@ -33,7 +33,7 @@
             <form id="message-form" class="message-composer">
                 <label for="message-image" class="composer-icon" title="Прикрепить JPG или PNG"><i class="fa fa-picture-o"></i></label>
                 <input id="message-image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
-                <textarea id="message-input" maxlength="1023" rows="1" placeholder="Сообщение..." aria-label="Сообщение"></textarea>
+                <input id="message-input" class="message-text-input" type="text" maxlength="1023" placeholder="Сообщение..." aria-label="Сообщение" autocomplete="off">
                 <button type="submit" class="composer-send" aria-label="Отправить"><i class="fa fa-paper-plane-o"></i></button>
             </form>
             </div>
@@ -349,10 +349,6 @@
     }
     window.addEventListener("resize", updateViewport);
 
-    byId("message-input").addEventListener("input", (event) => {
-        event.target.style.height = "auto";
-        event.target.style.height = Math.min(event.target.scrollHeight, 110) + "px";
-    });
 
     if (!token) {
         window.location.href = "index.html";
