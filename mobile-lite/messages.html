@@ -354,7 +354,12 @@
         window.location.href = "index.html";
         return;
     }
-    loadChats(true);
+    const launchParams = new URLSearchParams(window.location.search);
+    const launchChatId = launchParams.get("id");
+    const launchChatName = launchParams.get("name") || "Чат";
+    loadChats(true).then(() => {
+        if (launchChatId) openChat(launchChatId, launchChatName);
+    });
     state.chatsTimer = setInterval(() => {
         if (!state.chatId) loadChats(false);
     }, 5000);
