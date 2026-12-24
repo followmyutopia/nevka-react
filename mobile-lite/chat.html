@@ -51,7 +51,6 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => 
         }
     };
 
-    
 const messageText = (text) => {
         if (/^NE5\[/.test(text) && text.endsWith("]")) return "Зашифрованное сообщение";
         if (/^NE[1234]\[/.test(text) && text.endsWith("]")) return "Устаревшее шифрование";
@@ -96,7 +95,6 @@ const messageText = (text) => {
         }));
     };
 
-    
 const scrollMessagesToBottom = () => {
         const list = byId("messages-list");
         const lastMessage = list.lastElementChild;
@@ -154,7 +152,6 @@ const clearImage = () => {
         byId("message-image-preview").removeAttribute("src");
     };
 
-    
 const selectImage = (event) => {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
@@ -176,9 +173,6 @@ const selectImage = (event) => {
         };
         reader.readAsDataURL(file);
     };
-
-    
-
 
 const sendMessage = async (event) => {
         event.preventDefault();
@@ -214,7 +208,6 @@ const sendMessage = async (event) => {
         }
     };
 
-    
 const params=new URLSearchParams(location.search);state.chatId=params.get("id")||"";state.chatName=params.get("name")||"Чат";byId("messages-title").textContent=state.chatName;
 byId("back-to-chats").addEventListener("click",()=>location.href="messages.html");
 byId("message-form").addEventListener("submit",sendMessage);byId("message-image").addEventListener("change",selectImage);byId("remove-message-image").addEventListener("click",clearImage);byId("cancel-reply").addEventListener("click",()=>{state.replyId="";byId("reply-preview").hidden=true;});
