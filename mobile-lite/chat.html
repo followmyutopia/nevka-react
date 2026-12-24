@@ -83,7 +83,16 @@ const messageText = (text) => {
     };
 
     
-const loadMessages = async (initial = false) => {
+const scrollMessagesToBottom = () => {
+        const list = byId("messages-list");
+        const lastMessage = list.lastElementChild;
+        const scroll = () => { list.scrollTop = list.scrollHeight; if (lastMessage) lastMessage.scrollIntoView({ block: "end" }); };
+        requestAnimationFrame(() => { scroll(); requestAnimationFrame(scroll); });
+        window.setTimeout(scroll, 100);
+        window.setTimeout(scroll, 350);
+    };
+
+    const loadMessages = async (initial = false) => {
         if (!state.chatId || state.messagesLoading) return;
         state.messagesLoading = true;
         try {
@@ -103,7 +112,9 @@ const loadMessages = async (initial = false) => {
                 state.messages = messages;
                 state.messagesSnapshot = snapshot;
                 renderMessages();
-                if (nearBottom || initial) list.scrollTop = list.scrollHeight;
+                if (nearBottom || initial) scrollMessagesToBottom();
+            } else if (initial) {
+                scrollMessagesToBottom();
             }
         } catch (error) {
             console.error("getMessages:", error);
@@ -113,9 +124,9 @@ const loadMessages = async (initial = false) => {
             state.firstMessagesLoad = false;
             byId("conversation-loading").hidden = true;
             byId("messages-list").hidden = false;
+            if (initial) scrollMessagesToBottom();
         }
     };
-
     
 const clearImage = () => {
         state.image = "";
