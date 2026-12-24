@@ -606,3 +606,11 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
 .settings-bottom { padding-top:12px; }
 .settings-logout { border-color:rgba(220,20,60,.65); color:crimson; }
 .settings-version { text-align:center; color:lightslategray; font-size:15px; margin:18px 0 10px; }
+
+
+/* Final layout alignment fixes */
+.people-content { padding-left: 0 !important; padding-right: 0 !important; }
+.people-row { padding-left: 4%; padding-right: 4%; }
+.person-actions { padding-left: 0; padding-right: 0; }
+.profile-actions { padding: 0; margin: 18px 0 20px; }
+#header .header-icon-button { position: absolute; right: 12px; top: 9px; }
