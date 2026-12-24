@@ -1,5 +1,19 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta charset="utf-8"><title>Сообщения — Nevka</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"><script src="script.js"></script></head>
+<html lang="ru"><head><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta charset="utf-8"><title>Сообщения — Nevka</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"><script>
+const API_URL = "https://nevka.selooslino.ru/api";
+const API_KEY = "qonxod-Kicmad-4puvhy";
+let token = localStorage.getItem("token");
+let loggedUser = localStorage.getItem("loggedUser");
+const logout = () => { localStorage.clear(); window.location.href = "index.html"; };
+const getUserData = async (id) => {
+  const formData = new FormData();
+  formData.append("id", id);
+  formData.append("token", token);
+  formData.append("api-key", API_KEY);
+  const response = await fetch(API_URL + "/getUserData.php", { method: "POST", body: formData });
+  return await response.json();
+};
+</script></head>
 <body><div id="header">Сообщения</div><main id="content" class="messages-content"><div id="messages-loading" class="message">Загрузка...</div><div id="chats-list" class="chats-list" hidden></div></main>
 <div id="footer"><a href="feed.html" class="tab"><i class="fa fa-home"></i><span>Лента</span></a><a href="people.html" class="tab"><i class="fa fa-users"></i><span>Люди</span></a><a href="messages.html" class="tab active"><i class="fa fa-comments"></i><span>Сообщения</span></a><a href="profile.html" class="tab"><i class="fa fa-user"></i><span>Профиль</span></a></div>
 <script>(()=>{const byId=id=>document.getElementById(id);const CHAT_KEY = "fugnip-daspYq-9bejca";
