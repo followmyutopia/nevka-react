@@ -73,7 +73,7 @@
    $("person-view").innerHTML=html;
    $("person-loading").hidden=true;
    $("person-view").hidden=false;
-   $("person-message").addEventListener("click",()=>location.href="messages.html?id="+encodeURIComponent(id)+"&name="+encodeURIComponent(user.firstname+" "+user.lastname));
+   $("person-message").addEventListener("click",()=>location.href="chat.html?id="+encodeURIComponent(id)+"&name="+encodeURIComponent(user.firstname+" "+user.lastname));
    $("person-view").querySelectorAll(".like-button").forEach(button=>button.addEventListener("click",async()=>{
      button.disabled=true;
      try {
