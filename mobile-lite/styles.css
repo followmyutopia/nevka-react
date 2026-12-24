@@ -445,7 +445,7 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 13px;
     padding: 10px 3%;
     border: 0;
     border-bottom: 1px solid rgba(255,255,255,.1);
@@ -454,10 +454,10 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
     text-align: left;
 }
 .people-avatar {
-    width: 70px;
-    height: 70px;
-    flex: 0 0 70px;
-    border-radius: 25px;
+    width: 62px;
+    height: 62px;
+    flex: 0 0 62px;
+    border-radius: 22px;
     object-fit: cover;
     border: 1px solid rgba(255,255,255,.2);
     background: rgba(255,255,255,.06);
@@ -467,17 +467,17 @@ body.chat-open .composer-dock { position: fixed; z-index: 8; left: 0; right: 0; 
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 9px;
 }
 .people-name {
-    font-size: 18px;
+    font-size: 17px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 .people-online {
     color: lightslategray;
-    font-size: 15px;
+    font-size: 13px;
 }
 .people-online.is-online { color: lightgreen; }
 .people-message-button {
