@@ -112,6 +112,11 @@ const scrollMessagesToBottom = () => {
                 state.messages = messages;
                 state.messagesSnapshot = snapshot;
                 renderMessages();
+                if (initial) {
+                    byId("messages-list").querySelectorAll(".bubble-image").forEach(image => {
+                        if (!image.complete) image.addEventListener("load", scrollMessagesToBottom, { once: true });
+                    });
+                }
                 if (nearBottom || initial) scrollMessagesToBottom();
             } else if (initial) {
                 scrollMessagesToBottom();
