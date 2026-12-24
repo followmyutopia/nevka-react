@@ -1,14 +1,24 @@
-// functions and variables which are shared between at least 2 pages are stored here
-// functions and variables which are used only in one page are kept in that page file
+// Functions and variables shared between pages.
+const API_URL = "https://nevka.selooslino.ru/api";
+const API_KEY = "qonxod-Kicmad-4puvhy";
 
 let token = localStorage.getItem("token");
 let loggedUser = localStorage.getItem("loggedUser");
 
-let logout = () => {
+const logout = () => {
     localStorage.clear();
     window.location.href = "index.html";
-}
+};
 
-let getUserData = async (id) => {
-    // implement later
-}
+const getUserData = async (id) => {
+    const formData = new FormData();
+    formData.append("id", id);
+    formData.append("token", token);
+    formData.append("api-key", API_KEY);
+
+    const response = await fetch(API_URL + "/getUserData.php", {
+        method: "POST",
+        body: formData
+    });
+    return await response.json();
+};
