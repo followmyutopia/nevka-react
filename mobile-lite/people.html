@@ -59,7 +59,7 @@ const getUserData = async (id) => {
      render();
    } catch (error) {
      console.error("getPeople:", error);
-     if (initial || !$("people-list").children.length) $("people-list").innerHTML = '<div class="message error">' + esc(error.message || "Проблемы с соединением.") + '</div>';
+     if (initial || !$("people-list").children.length) $("people-list").innerHTML = '<div class="message error">' + esc("Проблемы с интернетом") + '</div>';
    } finally {
      state.loading = false;
      $("people-loading").hidden = true;

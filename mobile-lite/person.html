@@ -62,7 +62,7 @@ const getUserData = async (id) => {
      render();
    } catch(error) {
      console.error("person:",error);
-     $("person-loading").textContent = error.message || "Проблемы с соединением.";
+     $("person-loading").textContent = "Проблемы с интернетом";
    }
  };
  const render = () => {

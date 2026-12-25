@@ -93,7 +93,7 @@
       $("oslino-messages").hidden = false;
       $("oslino-status").textContent = "";
     } catch (error) {
-      $("oslino-status").textContent = error.message || "Проблемы с интернетом";
+      $("oslino-status").textContent = "Проблемы с интернетом";
     } finally {
       loading = false;
     }
@@ -134,7 +134,7 @@
         $("oslino-reply-preview").hidden = false;
       }
       render();
-      $("oslino-status").textContent = error.message || "Проблемы с интернетом";
+      $("oslino-status").textContent = "Проблемы с интернетом";
     } finally {
       sending = false;
       button.disabled = false;

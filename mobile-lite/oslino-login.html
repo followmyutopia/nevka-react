@@ -17,9 +17,9 @@
 <h1>Село Ослино</h1>
 <p id="oslino-info" class="oslino-info">В этом приложении Вы можете общаться в общем чате села Ослино. Для этого выполните вход с Вашей учётной записью с сайта selooslino.ru.</p>
 <form id="oslino-login-form">
-<label class="oslino-field" for="oslino-login">Логин</label>
+<label class="oslino-field" for="oslino-login">Логин:</label>
 <input class="oslino-input" id="oslino-login" name="login" autocomplete="username" required>
-<label class="oslino-field" for="oslino-password">Пароль</label>
+<label class="oslino-field" for="oslino-password">Пароль:</label>
 <input class="oslino-input" id="oslino-password" name="password" type="password" autocomplete="current-password" required>
 <button class="oslino-submit" id="oslino-submit" type="submit">Войти</button>
 <p id="oslino-error" class="oslino-error" role="status"></p>
@@ -32,7 +32,7 @@
   const $ = id => document.getElementById(id);
   const initialInfo = "В этом приложении Вы можете общаться в общем чате села Ослино. Для этого выполните вход с Вашей учётной записью с сайта selooslino.ru.";
   const showLoggedIn = username => {
-    $("oslino-info").textContent = "Вы успешно вошли в село Ослино, как: " + username + ". Вы можете закрыть это окно, чат будет доступен в списке сообщений.";
+    $("oslino-info").textContent = "Вы успешно вошли в село Ослино как: " + username + ". Вы можете закрыть это окно, чат будет доступен в списке сообщений.";
     $("oslino-info").classList.add("oslino-success");
     $("oslino-login-form").hidden = true;
     $("oslino-logout").hidden = false;

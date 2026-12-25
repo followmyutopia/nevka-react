@@ -168,7 +168,7 @@ const getUserData = async (id) => {
             } catch (error) {
                 console.error("Profile loading error:", error);
                 byId("profile-loading").hidden = true;
-                byId("profile-error").textContent = error.message || "Проблемы с интернетом";
+                byId("profile-error").textContent = "Проблемы с интернетом";
                 byId("profile-error").hidden = false;
             }
         };
@@ -367,7 +367,7 @@ const getUserData = async (id) => {
                 }
             } catch (error) {
                 console.error("Post creation error:", error);
-                byId("post-error").textContent = "Проблемы с интернетом.";
+                byId("post-error").textContent = "Проблемы с интернетом";
             } finally {
                 button.disabled = false;
                 button.textContent = "Опубликовать";
