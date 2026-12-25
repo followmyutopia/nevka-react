@@ -33,6 +33,7 @@
   let loading = false;
   let sending = false;
   let snapshot = "";
+  let hasLoadedOnce = false;
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   const logoutInvalid = () => {
     localStorage.removeItem("seloOslinoToken");
@@ -91,6 +92,12 @@
       }
       $("oslino-loading").hidden = true;
       $("oslino-messages").hidden = false;
+      if (!hasLoadedOnce) {
+        hasLoadedOnce = true;
+        requestAnimationFrame(() => {
+          $("oslino-messages").scrollTop = $("oslino-messages").scrollHeight;
+        });
+      }
       $("oslino-status").textContent = "";
     } catch (error) {
       $("oslino-status").textContent = "Проблемы с интернетом";
