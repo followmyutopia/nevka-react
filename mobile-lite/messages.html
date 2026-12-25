@@ -141,6 +141,7 @@ const loadChats = async (initial = false) => {
             state.chatsLoading = false;
             byId("messages-loading").hidden = true;
             byId("chats-list").hidden = false;
+            loadOslinoPreview();
         }
     };
 
